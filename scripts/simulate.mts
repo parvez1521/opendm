@@ -36,13 +36,33 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-if (!secret) fail('META_APP_SECRET is required (the Instagram app secret saved in the Setup Wizard)');
-if (!igAccountId) fail('IG_ACCOUNT_ID is required (instagram_user_id of a connected account)');
+const USAGE = `Usage: npm run simulate -- <comment|dm|postback> "<text or payload>"
+
+Kinds:
+  comment   a comment on POST_ID
+  dm        a direct message
+  postback  a postback payload (for example SESSION_<uuid>_STEP_1)
+
+Env:
+  SIMULATE_URL     base URL of the instance (default http://localhost:3000)
+  META_APP_SECRET  Instagram app secret saved in the Setup Wizard (signing)
+  IG_ACCOUNT_ID    instagram_user_id of the connected account to target
+  POST_ID          media id for comment events (default simulate-post-1)
+  FROM_ID          sender IGSID (default simulate-fan-1)
+  FROM_USERNAME    sender username (default simulate_fan)`;
 
 const [kind, ...rest] = process.argv.slice(2);
 const text = rest.join(' ');
+if (kind === '--help' || kind === '-h') {
+  console.log(USAGE);
+  process.exit(0);
+}
+
+if (!secret) fail('META_APP_SECRET is required (the Instagram app secret saved in the Setup Wizard)');
+if (!igAccountId) fail('IG_ACCOUNT_ID is required (instagram_user_id of a connected account)');
+
 if (!kind || !['comment', 'dm', 'postback'].includes(kind) || !text) {
-  fail('usage: npm run simulate -- <comment|dm|postback> "<text or payload>"');
+  fail(`usage: npm run simulate -- <comment|dm|postback> "<text or payload>" (see --help)`);
 }
 
 const nowSec = Math.floor(Date.now() / 1000);
@@ -83,11 +103,16 @@ if (kind === 'comment') {
 const body = JSON.stringify({ object: 'instagram', entry: [entry] });
 const signature = `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`;
 
-const res = await fetch(`${baseUrl}/api/webhook`, {
-  method: 'POST',
-  headers: { 'content-type': 'application/json', 'x-hub-signature-256': signature },
-  body,
-});
+let res: Response;
+try {
+  res = await fetch(`${baseUrl}/api/webhook`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-hub-signature-256': signature },
+    body,
+  });
+} catch {
+  fail(`could not reach ${baseUrl} — is the app running? (MOCK_META=1 npm run dev)`);
+}
 
 console.log(`POST ${baseUrl}/api/webhook (${kind}: ${JSON.stringify(text)}) -> ${res.status}`);
 console.log(await res.text());
