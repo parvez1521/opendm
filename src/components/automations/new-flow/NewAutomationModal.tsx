@@ -599,7 +599,7 @@ export function NewAutomationModal({ isOpen, onClose, editAutomation, accountId,
                                 )}
 
                                 <div className="w-px h-4 bg-border mx-0.5" />
-                                <button onClick={handleClose} className="p-1.5 hover:bg-muted text-muted-foreground hover:text-foreground rounded-md transition-colors">
+                                <button onClick={handleClose} aria-label="Close" className="p-1.5 hover:bg-muted text-muted-foreground hover:text-foreground rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/40">
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
