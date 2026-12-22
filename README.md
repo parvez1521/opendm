@@ -72,7 +72,12 @@ MOCK_META=1 npm run dev
 # Setup Wizard, account id = instagram_user_id of a connected account
 META_APP_SECRET=... IG_ACCOUNT_ID=... npm run simulate -- comment "LINK"
 META_APP_SECRET=... IG_ACCOUNT_ID=... npm run simulate -- dm "hello"
+META_APP_SECRET=... FB_PAGE_ID=... npm run simulate -- fb-comment "LINK"
 ```
+
+`fb-comment` posts a Page `feed`/comment webhook (`object: "page"`) for
+Facebook Page comment-to-DM automations. It is signed with the same
+`META_APP_SECRET` and targets the Page given in `FB_PAGE_ID`.
 
 The server log shows the queued job and a
 `[MOCK_META] would call Meta Graph API` line with the DM that would have
