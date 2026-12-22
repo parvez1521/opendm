@@ -8,6 +8,7 @@
  *   IG_ACCOUNT_ID=<instagram_user_id of a connected account> \
  *   npm run simulate -- comment "LINK"
  *   npm run simulate -- dm "hello"
+ *   npm run simulate -- story-reply "LINK"
  *   npm run simulate -- postback "SESSION_<uuid>_STEP_1"
  *
  * Run the app with MOCK_META=1 so the resulting DM send is logged
@@ -41,8 +42,8 @@ if (!igAccountId) fail('IG_ACCOUNT_ID is required (instagram_user_id of a connec
 
 const [kind, ...rest] = process.argv.slice(2);
 const text = rest.join(' ');
-if (!kind || !['comment', 'dm', 'postback'].includes(kind) || !text) {
-  fail('usage: npm run simulate -- <comment|dm|postback> "<text or payload>"');
+if (!kind || !['comment', 'dm', 'story-reply', 'postback'].includes(kind) || !text) {
+  fail('usage: npm run simulate -- <comment|dm|story-reply|postback> "<text or payload>"');
 }
 
 const nowSec = Math.floor(Date.now() / 1000);
@@ -67,6 +68,24 @@ if (kind === 'comment') {
       recipient: { id: igAccountId },
       timestamp: Date.now(),
       message: { mid: `simulate-mid-${randomUUID()}`, text },
+    },
+  ];
+} else if (kind === 'story-reply') {
+  // A story reply is an ordinary DM whose message carries reply_to.story;
+  // the webhook routes it to Story Reply automations, never DM Reply ones.
+  entry['messaging'] = [
+    {
+      sender: { id: fromId },
+      recipient: { id: igAccountId },
+      timestamp: Date.now(),
+      message: {
+        mid: `simulate-mid-${randomUUID()}`,
+        text,
+        reply_to: {
+          mid: `simulate-story-mid-${randomUUID()}`,
+          story: { id: `simulate-story-${randomUUID()}`, url: 'https://example.invalid/story' },
+        },
+      },
     },
   ];
 } else {
