@@ -72,7 +72,12 @@ MOCK_META=1 npm run dev
 # Setup Wizard, account id = instagram_user_id of a connected account
 META_APP_SECRET=... IG_ACCOUNT_ID=... npm run simulate -- comment "LINK"
 META_APP_SECRET=... IG_ACCOUNT_ID=... npm run simulate -- dm "hello"
+META_APP_SECRET=... IG_ACCOUNT_ID=... npm run simulate -- story-reply "LINK"
 ```
+
+`story-reply` sends a DM that carries `message.reply_to.story`, the shape
+Meta uses when someone replies to a story. It fires Story Reply automations
+and never DM Reply ones; `dm` is the reverse.
 
 The server log shows the queued job and a
 `[MOCK_META] would call Meta Graph API` line with the DM that would have
