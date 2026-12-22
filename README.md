@@ -1,5 +1,7 @@
 # OpenDM
 
+[English](README.md) | [हिन्दी](README.hi.md)
+
 Open-source Instagram and Facebook comment-to-DM automation. Someone comments
 a keyword on your post, they get a DM — with follow-up flows, ask-to-follow,
 opt-out handling and link tracking built in.
