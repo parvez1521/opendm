@@ -122,6 +122,18 @@ Verify: `select * from cron.job;` → you should see `opendm-process-jobs`.
 3. **Automations → New Automation → Comment to DM** → pick a post → add a trigger keyword (e.g. `LINK`) → write your opening DM → add a response with your link → **Activate**.
 4. Now run the end-to-end test → see **[TESTING.md](TESTING.md)**.
 
+## Part 7 - Facebook Page setup
+
+Optional. The same engine also runs Facebook Page comment-to-DM and Messenger automations, using the same Meta app plus Facebook Login. OpenDM's Settings page has a **Facebook Pages** section with a **Connect** button for this.
+
+1. **Add Facebook Login to the Meta app.** developers.facebook.com → your app → **Add product** → **Facebook Login**. Under *Facebook Login → Settings*, add `https://YOUR-DOMAIN/api/facebook/callback` to **Valid OAuth Redirect URIs** and save. The path is OpenDM's (`/api/facebook/callback`); the domain must be your deployment's.
+2. **Know the permissions.** OpenDM asks for `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `pages_messaging` and `pages_manage_engagement`. `business_management` is required: without it, Pages owned by a Business Portfolio never appear in `/me/accounts`, even when the consent dialog let you pick them. In Development mode only people with a role on the app can grant these; serving the public needs App Review for the Page permissions (same rule as Instagram, see the FAQ).
+3. **Subscribe the webhook.** In the Meta app → **Webhooks** → add the **Page** object → paste the same **Callback URL** and **Verify Token** the wizard showed for Instagram (Part 4, step 4) → subscribe to **feed**, **messages** and **messaging_postbacks**. When you connect a Page, OpenDM also subscribes that Page to these fields, but the app-level fields must exist first or no event arrives.
+4. **Connect the Page.** Settings → **Facebook Pages** → **Connect** → log in with the Facebook account that admins the Page → pick the Page(s) in the dialog → approve every permission. The dialog can grant several Pages; each one is connected in turn, and each appears in Settings with its name and connected date.
+5. **Optional: Facebook App Secret.** If your Meta app signs webhooks with the parent app's secret instead of the Instagram app secret, paste it into the wizard's Facebook App Secret field so signatures verify either way (Part 4, step 3).
+
+Then create a Facebook automation on the Automations page (pick the Page in the account selector, then a Facebook comment or Messenger trigger). To test locally with mock sends, run the app with `MOCK_META=1` and fire a signed fake webhook (README, "Test without Meta").
+
 ---
 
 ## FAQ
@@ -134,6 +146,9 @@ Settings → Website permissions → Tester invites). But dev mode applies to BO
 from a random member of the public produces no webhook. To go public, submit the free **App
 Review** for the Instagram business permissions (screencast of your working flow, usually approved
 within days). Nothing changes in the app afterwards - events simply start flowing for everyone.
+
+**Can I connect a Facebook Page too?**
+Yes - Page comment-to-DM and Messenger automations run alongside Instagram. The setup is in [Part 7](#part-7---facebook-page-setup); the same App Review rule applies to the Page permissions before the public can use them.
 
 **Can a friend use my instance?**
 Yes, but only if you let them in. Two steps:
