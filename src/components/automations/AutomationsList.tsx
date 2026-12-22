@@ -270,6 +270,7 @@ export function AutomationsList({ automations, isLoading, onToggle, onDelete, on
                                             onClick={() => onToggle(automation.id, isActive)}
                                             role="switch"
                                             aria-checked={isActive}
+                                            aria-label={isActive ? "Pause automation" : "Resume automation"}
                                             className={cn(
                                                 "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer",
                                                 isActive ? "bg-secondary" : "bg-muted-foreground/25"
@@ -285,7 +286,8 @@ export function AutomationsList({ automations, isLoading, onToggle, onDelete, on
 
                                     <button
                                         onClick={() => onEdit(automation)}
-                                        className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+                                        aria-label="Edit automation"
+                                        className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/40"
                                         title="Edit automation"
                                     >
                                         <Pencil className="w-3.5 h-3.5" />
@@ -294,7 +296,8 @@ export function AutomationsList({ automations, isLoading, onToggle, onDelete, on
                                         <button
                                             onClick={() => onDuplicate(automation.id)}
                                             disabled={duplicatingId === automation.id}
-                                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-50"
+                                            aria-label="Duplicate automation"
+                                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring/40"
                                             title="Duplicate automation — copies the whole config as an inactive automation"
                                         >
                                             <Copy className="w-3.5 h-3.5" />
@@ -302,7 +305,8 @@ export function AutomationsList({ automations, isLoading, onToggle, onDelete, on
                                     )}
                                     <button
                                         onClick={() => setConfirmDeleteId(automation.id)}
-                                        className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                                        aria-label="Delete automation"
+                                        className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/40"
                                         title="Delete automation"
                                     >
                                         <Trash className="w-3.5 h-3.5" />
