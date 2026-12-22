@@ -139,3 +139,47 @@ describe('isExplicitWildcardAutomation', () => {
     expect(isExplicitWildcardAutomation({})).toBe(false);
   });
 });
+
+describe('keywordMatches: Devanagari, Hinglish and emoji keywords', () => {
+  it('matches a Devanagari keyword as a whole word', () => {
+    expect(keywordMatches('कृपया लिंक भेजें', ['लिंक'])).toBe(true);
+    expect(keywordMatches('लिंक!', ['लिंक'])).toBe(true);
+    expect(keywordMatches('(लिंक)', ['लिंक'])).toBe(true);
+  });
+
+  it('does not substring-match a Devanagari keyword inside a longer word', () => {
+    expect(keywordMatches('लिंकपर क्लिक करें', ['लिंक'])).toBe(false);
+    expect(keywordMatches('अलिंक', ['लिंक'])).toBe(false);
+    expect(keywordMatches('भेजना है', ['भेज'])).toBe(false);
+    expect(keywordMatches('कामकाज', ['काम'])).toBe(false);
+  });
+
+  it('matches Hinglish keywords and mixed-script comments', () => {
+    expect(keywordMatches('link bhej de', ['bhej'])).toBe(true);
+    expect(keywordMatches('link भेज दो', ['भेज'])).toBe(true);
+    expect(keywordMatches('link भेज दो', ['link'])).toBe(true);
+    expect(keywordMatches('please bhej do now', ['bhej do'])).toBe(true);
+    expect(keywordMatches('bhejna', ['bhej'])).toBe(false);
+  });
+
+  it('matches an emoji-only keyword in standard mode', () => {
+    expect(keywordMatches('send 🔥 now', ['🔥'])).toBe(true);
+    expect(keywordMatches('no fire here', ['🔥'])).toBe(false);
+    // Two identical adjacent emoji never satisfy the one-symbol boundary.
+    expect(keywordMatches('🔥🔥', ['🔥'])).toBe(false);
+  });
+
+  it('matches an emoji-only keyword in exactStandalone mode', () => {
+    expect(keywordMatches('🔥', ['🔥'], { exactStandalone: true })).toBe(true);
+    expect(keywordMatches(' 🔥 ', ['🔥'], { exactStandalone: true })).toBe(true);
+    expect(keywordMatches('send 🔥', ['🔥'], { exactStandalone: true })).toBe(false);
+  });
+
+  // KNOWN BUG, reported in the PR instead of changing the matcher here:
+  // Devanagari vowel signs are \p{M}, which the boundary classes in
+  // keywordMatch.ts do not treat as word characters, so "लिंक" still matches
+  // inside "लिंकिंग" (the sign after क is neither a letter nor a number).
+  it.fails('does not substring-match across a Devanagari vowel sign (known bug)', () => {
+    expect(keywordMatches('लिंकिंग', ['लिंक'])).toBe(false);
+  });
+});
