@@ -15,6 +15,8 @@ You do not need a Meta app to work on most of the engine: run with
 (`npm run simulate -- comment "LINK"`, see README) to exercise the
 webhook -> queue -> send pipeline with logged, not delivered, DMs.
 The test suite (`npm test`) runs fully offline against a fake Supabase.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps that pipeline and its safety
+rails to the files that implement them.
 
 ## Before you open a PR
 
